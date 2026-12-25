@@ -1,5 +1,7 @@
 # Finio
 
+[Project walkthrough and demo video](https://ammarhannun.github.io/projects/finio.html#demo) · [Portfolio](https://ammarhannun.github.io/)
+
 **An AI personal-finance app.** Upload a bank statement (CSV or PDF) and Finio turns it into a clear picture of your money: LLM-categorised spending, what you *usually* earn and spend, recurring bills, unusual charges, forecasts, and a coach that answers questions about your real numbers and can fix its own mistakes when you tell it to.
 
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
@@ -134,9 +136,8 @@ python -m tests.test_full_suite
 
 ## Roadmap
 
-- Live hosted demo (Railway + Vercel).
 - Receipt OCR: photograph a receipt, get a categorised transaction.
-- Feeding the quiz answers back into a per-user fine-tune signal.
+- Evaluate further personalisation improvements using user-approved corrections.
 
 ## License
 

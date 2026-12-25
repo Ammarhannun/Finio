@@ -222,12 +222,48 @@ def test_same_user_mutations_are_serialized_and_guard_releases():
 # An upload is untrusted input, and its extension is just a string the browser
 # sent. These pin the refusals a statement upload must make.
 
-def test_anonymous_upload_is_rejected_before_the_body_is_read():
+@pytest.mark.parametrize('authorization', [None, 'Basic invalid', 'Bearer '])
+def test_anonymous_upload_is_rejected_before_the_body_is_read(monkeypatch, authorization):
     """No auth, no parsing. Anonymous upload is forbidden; /demo exists for that."""
     main.app.dependency_overrides.clear()
+    monkeypatch.setattr(db, 'is_configured', lambda: False)
+    lookup = Mock()
+    monkeypatch.setattr(db, 'get_user_id', lookup)
     response = TestClient(main.app, raise_server_exceptions=False).post(
-        '/analyze', files={'file': ('statement.csv', CSV, 'text/csv')})
+        '/analyze', files={'file': ('statement.csv', CSV, 'text/csv')},
+        headers={'Authorization': authorization} if authorization is not None else {})
     assert response.status_code == 401
+    lookup.assert_not_called()
+
+
+def test_bearer_upload_reports_unconfigured_database(monkeypatch):
+    main.app.dependency_overrides.clear()
+    monkeypatch.setattr(db, 'is_configured', lambda: False)
+    response = TestClient(main.app, raise_server_exceptions=False).post(
+        '/analyze', files={'file': ('statement.csv', CSV, 'text/csv')},
+        headers={'Authorization': 'Bearer synthetic-test-token'})
+    assert response.status_code == 503
+
+
+def test_temporary_pillow_audit_exception_remains_applicable():
+    """The documented exception is invalid if image-expression processing is added."""
+    from datetime import date
+    from pathlib import Path
+    import ast
+
+    assert date.today() < date(2027, 1, 15), 'Review SECURITY.md and upgrade Pillow'
+    root = Path(__file__).resolve().parents[1]
+    for folder in ('api', 'modules'):
+        for path in (root / folder).rglob('*.py'):
+            tree = ast.parse(path.read_text())
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    assert all('ImageMath' not in alias.name for alias in node.names), path
+                if isinstance(node, ast.ImportFrom):
+                    assert 'ImageMath' not in (node.module or ''), path
+                    assert all('ImageMath' not in alias.name for alias in node.names), path
+                if isinstance(node, ast.Attribute):
+                    assert node.attr != 'ImageMath', path
 
 
 def test_extension_allowlist(client):

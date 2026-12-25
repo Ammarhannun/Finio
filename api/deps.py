@@ -58,8 +58,8 @@ def mutation_guard(user_id):
 
 
 def get_current_user(request: Request, authorization: Optional[str] = Header(None)):
-    require_db()
     token = _parse_bearer(authorization)
+    require_db()
     try:
         user_id = db.get_user_id(token)
     except ValueError as exc:

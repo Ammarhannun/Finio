@@ -1167,7 +1167,7 @@ def _():
             data={"goal_amount": 5000, "goal_date": "2026-06-30", "age": 22},
         )
     from modules import db
-    assert_eq(r.status_code, 401 if db.is_configured() else 503)
+    assert_eq(r.status_code, 401)
 
 
 @test("API: POST /analyze rejects non-csv")
@@ -1180,7 +1180,7 @@ def _():
         files={"file": ("bad.txt", b"hello", "text/plain")},
     )
     from modules import db
-    assert_eq(r.status_code, 401 if db.is_configured() else 503)
+    assert_eq(r.status_code, 401)
 
 
 @test("API: POST /analyze bad bearer format returns 401")
@@ -1188,9 +1188,6 @@ def _():
     from fastapi.testclient import TestClient
     from main import app
     from modules import db
-
-    if not db.is_configured():
-        raise SkipTest("Supabase not configured")
 
     client = TestClient(app)
     with open(SAMPLE_CSV, "rb") as f:
@@ -1208,7 +1205,7 @@ def _():
     from main import app
     from modules import db
 
-    expected = 401 if db.is_configured() else 503
+    expected = 401
     client = TestClient(app)
     for method, path, kwargs in [
         ("get", "/dashboard", {}),
